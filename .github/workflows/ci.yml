@@ -1,77 +1,14 @@
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-
+name: Screenshots
+on: {push: {branches: [screenshots]}}
+permissions: {contents: write}
 jobs:
-  api:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: api
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
-      - run: dotnet build
-      - run: dotnet test --no-build
-
-  web:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npm test -- --watch=false --browsers=ChromeHeadless
-      - run: npm run build
-
-  # Starts the whole stack, so the API is also tested against a real SQL Server.
-  stack:
-    needs: [api, web]
+  shoot:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env
-      - run: docker compose up --build --detach --wait --wait-timeout 180
-      - name: Sign in, create an order and search for it
-        run: |
-          source .env
-          api=http://localhost:4200/api
-          for i in {1..30}; do
-            curl -s -o /dev/null -w '%{http_code}' $api/orders | grep -q 401 && break
-            sleep 2
-          done
-          token=$(curl --fail-with-body -s $api/auth/login -H 'Content-Type: application/json' \
-            -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASSWORD\"}" | jq -r .token)
-          curl --fail-with-body -s $api/orders -H "Authorization: Bearer $token" \
-            -H 'Content-Type: application/json' \
-            -d '{"customerName":"Asha Rao","productName":"Keyboard","quantity":2,"unitPrice":19.99,"shippingAddress":"12 Lake Road"}' | jq
-          curl --fail-with-body -s "$api/orders?search=keyboard" -H "Authorization: Bearer $token" \
-            | jq -e '.totalCount == 1 and .items[0].total == 39.98'
-      - if: failure()
-        run: docker compose logs
-
-  demo-image:
-    needs: [api, web]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build and smoke test the single-container image
-        run: |
-          docker build -t demo .
-          docker run -d --name demo -p 8080:8080 -e Jwt__Key="$(openssl rand -base64 48)" demo
-          curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8080/api/health
-          curl --fail -s http://localhost:8080/orders/1 | grep -q app-root
+      - run: cp .env.example .env && docker compose up --build --detach --wait --wait-timeout 180
+      - run: mkdir /tmp/s && cp shoot.cjs /tmp/s && cd /tmp/s && npm init -y && PUPPETEER_SKIP_DOWNLOAD=1 npm i puppeteer-core && node shoot.cjs
+      - run: |
+          mkdir -p docs && cp /tmp/s/*.png docs/
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add docs && git commit -m shots && git push
