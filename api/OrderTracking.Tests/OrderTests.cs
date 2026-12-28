@@ -154,6 +154,8 @@ public class OrderTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var page = await SearchAsync(client, "search=Desk&page=2&pageSize=2");
         Assert.Equal(5, page.TotalCount);
         Assert.Equal(["Desk 3", "Desk 2"], page.Items.Select(o => o.ProductName));
+        Assert.Equal(5, (await SearchAsync(client, "search=dESK")).TotalCount);
+        Assert.Equal(0, (await SearchAsync(client, "search=%25")).TotalCount);
         Assert.Equal(0, (await SearchAsync(client, "status=Shipped")).TotalCount);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/orders?pageSize=5000")).StatusCode);
     }

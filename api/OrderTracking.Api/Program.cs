@@ -20,9 +20,13 @@ if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
 }
 
 builder.Services.AddSingleton(jwt);
-builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(
-    builder.Configuration.GetConnectionString("Default"),
-    sql => sql.EnableRetryOnFailure()));
+
+// SQL Server is the default. The hosted demo uses SQLite, because free hosts have no SQL Server.
+var connectionString = builder.Configuration.GetConnectionString("Default");
+var useSqlite = builder.Configuration["Database:Provider"] == "Sqlite";
+builder.Services.AddDbContext<AppDbContext>(options => _ = useSqlite
+    ? options.UseSqlite(connectionString)
+    : options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<OrderService>();
@@ -94,10 +98,16 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseStaticFiles();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/api/health", () => new { Status = "ok" });
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+
+// In the single-container image, the API also serves the Angular app.
+app.MapFallbackToFile("index.html");
 
 await DatabaseSeeder.InitialiseAsync(app.Services, app.Configuration);
 

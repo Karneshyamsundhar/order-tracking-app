@@ -1,0 +1,21 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: order-tracking-app
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: Jwt__Key
+        generateValue: true
+      - key: Seed__AdminEmail
+        value: admin@example.com
+      - key: Seed__AdminPassword
+        generateValue: true
+      # Use the visitor's address, not the proxy's, for rate limiting.
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: true

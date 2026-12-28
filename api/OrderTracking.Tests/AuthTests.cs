@@ -67,6 +67,13 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Unknown_api_paths_return_404()
+    {
+        var response = await factory.CreateClient().GetAsync("/api/nope");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Swagger_document_is_available()
     {
         var json = await factory.CreateClient().GetStringAsync("/swagger/v1/swagger.json");

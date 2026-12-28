@@ -63,3 +63,15 @@ jobs:
             | jq -e '.totalCount == 1 and .items[0].total == 39.98'
       - if: failure()
         run: docker compose logs
+
+  demo-image:
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke test the single-container image
+        run: |
+          docker build -t demo .
+          docker run -d --name demo -p 8080:8080 -e Jwt__Key="$(openssl rand -base64 48)" demo
+          curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8080/api/health
+          curl --fail -s http://localhost:8080/orders/1 | grep -q app-root

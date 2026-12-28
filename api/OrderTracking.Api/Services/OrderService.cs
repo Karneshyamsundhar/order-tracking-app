@@ -27,10 +27,11 @@ public class OrderService(AppDbContext db)
         var search = query.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
         {
+            var pattern = $"%{EscapeLike(search)}%";
             orders = orders.Where(o =>
-                o.OrderNumber.Contains(search)
-                || o.CustomerName.Contains(search)
-                || o.ProductName.Contains(search));
+                EF.Functions.Like(o.OrderNumber, pattern, "\\")
+                || EF.Functions.Like(o.CustomerName, pattern, "\\")
+                || EF.Functions.Like(o.ProductName, pattern, "\\"));
         }
 
         var total = await orders.CountAsync(cancellationToken);
@@ -135,6 +136,13 @@ public class OrderService(AppDbContext db)
 
     private Task<Order?> FindAsync(int id, Caller caller, CancellationToken cancellationToken) =>
         VisibleTo(caller).Include(o => o.Events).FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+
+    /// <summary>Makes LIKE treat its wildcards as ordinary characters.</summary>
+    private static string EscapeLike(string text) => text
+        .Replace("\\", "\\\\")
+        .Replace("%", "\\%")
+        .Replace("_", "\\_")
+        .Replace("[", "\\[");
 
     private static OrderDetail ToDetail(Order o) => new(
         o.Id,
