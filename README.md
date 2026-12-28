@@ -2,7 +2,23 @@
 
 Create orders, find them quickly, and follow each one from pending to delivered.
 
+**Live demo:** https://order-tracking-app-gncm.onrender.com ([Swagger](https://order-tracking-app-gncm.onrender.com/swagger))
+
+Create an account to try it. It runs on a free host that sleeps when idle, so the first visit can take a minute. The demo runs on SQLite because free hosts do not offer SQL Server, and its data is cleared on restart.
+
 **Stack:** Angular 18, C#, ASP.NET Core 8 Web API, Entity Framework Core, MS SQL Server, JWT, Swagger, xUnit, Docker, GitHub Actions
+
+## Screenshots
+
+Taken from the full Docker setup with SQL Server, signed in as an admin, with sample data.
+
+![The order list with search, a status filter and coloured statuses](docs/orders.png)
+
+![An order with its tracking timeline](docs/order-tracking.png)
+
+| Form validation | Swagger |
+|---|---|
+| ![The order form showing validation errors](docs/validation.png) | ![The API endpoints in Swagger](docs/swagger.png) |
 
 ## Features
 
@@ -27,8 +43,7 @@ cp .env.example .env      # then change the passwords and the key
 docker compose up --build
 ```
 
-- App: http://localhost:4200
-- Swagger: http://localhost:5080/swagger
+The app is on port 4200. Swagger is on port 5080, at `/swagger`.
 
 Sign in with the admin email and password from `.env`, or create a user account.
 
@@ -47,7 +62,11 @@ npm install
 npm start
 ```
 
-The development connection string is in `appsettings.Development.json`. The development admin is `admin@example.com` with password `Admin123!`.
+Open the address that `npm start` prints. The development connection string is in `appsettings.Development.json`. The development admin is `admin@example.com` with password `Admin123!`.
+
+## Hosting
+
+`docker-compose.yml` is the main setup, with SQL Server. The root `Dockerfile` builds one container for the live demo, where the API also serves the Angular app and uses SQLite (`Database__Provider=Sqlite`). Render deploys it from `render.yaml` after CI passes.
 
 ## API
 
