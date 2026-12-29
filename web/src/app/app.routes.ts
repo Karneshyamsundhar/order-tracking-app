@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
+import { LoginComponent } from './pages/login.component';
 
 export const routes: Routes = [
   {
     path: 'login',
     title: 'Sign in',
-    loadComponent: () => import('./pages/login.component').then((m) => m.LoginComponent),
+    component: LoginComponent, // not lazy: it is the first page most visitors see
   },
   {
     path: 'orders',
