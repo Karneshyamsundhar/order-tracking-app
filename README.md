@@ -2,9 +2,9 @@
 
 Create orders, find them quickly, and follow each one from pending to delivered.
 
-**Live demo:** https://order-tracking-app-gncm.onrender.com ([Swagger](https://order-tracking-app-gncm.onrender.com/swagger))
+**Live demo:** https://order-tracking-live.onrender.com ([Swagger](https://order-tracking-live.onrender.com/swagger))
 
-Create an account to try it. It runs on a free host that sleeps when idle, so the first visit can take a minute. The demo runs on SQLite because free hosts do not offer SQL Server, and its data is cleared on restart.
+Create an account to try it. The page opens at once. Its free server sleeps when idle, so the first action can take up to a minute. The demo runs on SQLite because free hosts do not offer SQL Server, and its data is cleared on restart.
 
 **Stack:** Angular 18, C#, ASP.NET Core 8 Web API, Entity Framework Core, MS SQL Server, JWT, Swagger, xUnit, Docker, GitHub Actions
 
