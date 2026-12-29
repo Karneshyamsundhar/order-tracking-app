@@ -40,7 +40,7 @@ import { AuthService } from '../core/auth.service';
           <p class="error" role="alert">{{ error() }}</p>
         }
         <button type="submit" [disabled]="busy()">
-          {{ registering() ? 'Create account' : 'Sign in' }}
+          {{ busy() ? 'One moment…' : registering() ? 'Create account' : 'Sign in' }}
         </button>
       </form>
       <button type="button" class="plain" (click)="toggle()">

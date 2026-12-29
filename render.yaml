@@ -19,3 +19,27 @@ services:
       # Use the visitor's address, not the proxy's, for rate limiting.
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: true
+      # Visitors arrive through the static site below and can share an address.
+      - key: RateLimiting__AuthPerMinute
+        value: 30
+
+  # The pages. Static sites are always on, so the app opens at once while the API wakes up.
+  - type: web
+    name: order-tracking-live
+    runtime: static
+    buildCommand: cd web && npm ci && npm run build
+    staticPublishPath: ./web/dist/web/browser
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://order-tracking-app-gncm.onrender.com/api/*
+      - type: rewrite
+        source: /swagger/*
+        destination: https://order-tracking-app-gncm.onrender.com/swagger/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
